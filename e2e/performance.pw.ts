@@ -63,15 +63,19 @@ test('keeps the responsive shell, navigation, and search usable at audit viewpor
       gridColumns,
       batchColumns,
       contentOverflowY: content ? getComputedStyle(content).overflowY : null,
+      shellBorderRadius: shell ? getComputedStyle(shell).borderRadius : null,
+      shellBoxShadow: shell ? getComputedStyle(shell).boxShadow : null,
     };
   });
 
   expect(mobileLayout.overflowX).toBe(false);
   expect(mobileLayout.overflowY).toBe(false);
-  expect(mobileLayout.shellInsets).toEqual({ top: 20, right: 20, bottom: 20, left: 20 });
+  expect(mobileLayout.shellInsets).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
   expect(mobileLayout.gridColumns).toBe(4);
   expect(mobileLayout.batchColumns.every((columns) => columns === 4)).toBe(true);
   expect(mobileLayout.contentOverflowY).toBe('scroll');
+  expect(mobileLayout.shellBorderRadius).toBe('0px');
+  expect(mobileLayout.shellBoxShadow).toBe('none');
 
   await page.setViewportSize({ width: 900, height: 700 });
   await page.goto('/');
@@ -81,20 +85,18 @@ test('keeps the responsive shell, navigation, and search usable at audit viewpor
     const shell = document.querySelector<HTMLElement>('.app-shell')?.getBoundingClientRect();
     const topbar = document.querySelector<HTMLElement>('.desktop-topbar')?.getBoundingClientRect();
     const search = document.querySelector<HTMLElement>('.desktop-topbar .search-field')?.getBoundingClientRect();
-    const hint = document.querySelector<HTMLElement>('.desktop-topbar .search-field kbd');
 
     return {
       pageOverflows: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       topbarFitsShell: !!shell && !!topbar && topbar.left >= shell.left && topbar.right <= shell.right,
       searchWidth: search?.width ?? 0,
-      hintDisplay: hint ? getComputedStyle(hint).display : null,
     };
   });
 
   expect(compactTopbar.pageOverflows).toBe(false);
   expect(compactTopbar.topbarFitsShell).toBe(true);
   expect(compactTopbar.searchWidth).toBeGreaterThanOrEqual(200);
-  expect(compactTopbar.hintDisplay).toBe('none');
+  await expect(page.locator('.search-field kbd')).toHaveCount(0);
 
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/');
@@ -125,6 +127,31 @@ test('keeps the responsive shell, navigation, and search usable at audit viewpor
   expect(sidebarLayout.allButtonsFit).toBe(true);
   expect(sidebarLayout.sidebarOverflows).toBe(false);
   expect(sidebarLayout.sidebarOverflowY).not.toBe('scroll');
+
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto('/');
+  const shortSidebar = await page.evaluate(() => {
+    const sidebar = document.querySelector<HTMLElement>('.desktop-sidebar');
+    if (!sidebar) {
+      return null;
+    }
+
+    const before = sidebar.scrollTop;
+    sidebar.scrollTop = sidebar.scrollHeight;
+    return {
+      overflows: sidebar.scrollHeight > sidebar.clientHeight,
+      overflowY: getComputedStyle(sidebar).overflowY,
+      scrollbarGutter: getComputedStyle(sidebar).scrollbarGutter,
+      scrollMoved: sidebar.scrollTop > before,
+    };
+  });
+
+  expect(shortSidebar).toEqual({
+    overflows: true,
+    overflowY: 'auto',
+    scrollbarGutter: 'stable',
+    scrollMoved: true,
+  });
 });
 
 test('loads only the active locale and fetches another locale on selection', async ({ page }) => {

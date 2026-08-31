@@ -61,12 +61,14 @@ describe('EmojiDeck MVP app', () => {
     createEmojiDeckApp(document.querySelector<HTMLDivElement>('#app')!);
 
     expect(screenText('EmojiDeck')).toBeTruthy();
+    expect(document.querySelectorAll<HTMLImageElement>('.brand-logo')).toHaveLength(2);
+    expect(document.querySelector<HTMLImageElement>('.brand-logo')?.alt).toBe('');
     expect(document.querySelector('.desktop-sidebar')).toBeTruthy();
     expect(document.querySelector('.mobile-category-bar')).toBeTruthy();
     expect(document.querySelector<HTMLInputElement>('[type="search"]')?.placeholder).toBe(
       'Rechercher un emoji',
     );
-    expect(document.querySelector('.desktop-topbar kbd')?.textContent).toBe('Ctrl F');
+    expect(document.querySelector('.search-field kbd')).toBeNull();
     expect(document.querySelector<HTMLSelectElement>('[data-theme-select="desktop"]')?.value).toBe(
       'system',
     );
@@ -246,6 +248,7 @@ describe('EmojiDeck MVP app', () => {
     expect(menu.hidden).toBe(false);
     expect(menuButton.getAttribute('aria-expanded')).toBe('true');
     expect(menuButton.getAttribute('aria-label')).toBe('Fermer le menu');
+    expect(menu.querySelector('[data-layout-toggle]')).toBeNull();
 
     changeTheme('mobile', 'dark');
 

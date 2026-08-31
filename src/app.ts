@@ -180,7 +180,10 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
     root.innerHTML = `
       <main class="app-shell${state.isExpanded ? ' is-expanded' : ''}" aria-label="EmojiDeck">
         <aside class="desktop-sidebar" aria-label="${text.categoriesLabel}">
-          <a class="brand" href="#" aria-label="${text.home}">EmojiDeck</a>
+          <a class="brand" href="#" aria-label="${text.home}">
+            <img class="brand-logo" src="./favicon-32.png?v=2" alt="" aria-hidden="true" draggable="false" />
+            <span>EmojiDeck</span>
+          </a>
           <nav class="sidebar-nav" aria-label="${text.categoriesLabel}">
             ${emojiCategories.map((category) => renderSidebarButton(category, state.activeView, text)).join('')}
           </nav>
@@ -218,7 +221,10 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
           </header>
 
           <header class="mobile-header">
-            <a class="brand" href="#" aria-label="${text.home}">EmojiDeck</a>
+            <a class="brand" href="#" aria-label="${text.home}">
+              <img class="brand-logo" src="./favicon-32.png?v=2" alt="" aria-hidden="true" draggable="false" />
+              <span>EmojiDeck</span>
+            </a>
             <button
               class="mobile-menu-button"
               type="button"
@@ -232,7 +238,6 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
               <span>${text.theme}</span>
               ${renderThemeSelect('mobile', themeController.getMode(), text)}
             </label>
-            ${renderMobileLayoutToggle(state.isExpanded, text)}
             <label class="mobile-setting-row">
               <span>${text.language}</span>
               ${renderLanguageSelect('mobile', state.locale, text)}
@@ -1002,9 +1007,7 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
       button.setAttribute('aria-pressed', String(state.isExpanded));
       button.dataset.tooltip = label;
       button.title = label;
-      button.innerHTML = button.classList.contains('mobile-layout-toggle')
-        ? `<span>${label}</span>${renderIcon(icon)}`
-        : renderIcon(icon);
+      button.innerHTML = renderIcon(icon);
     });
     renderLucideIcons();
     updateResults();
@@ -1154,26 +1157,11 @@ function renderLayoutToggle(isExpanded: boolean, text: Messages): string {
   `;
 }
 
-function renderMobileLayoutToggle(isExpanded: boolean, text: Messages): string {
-  const label = isExpanded ? text.collapseApp : text.expandApp;
-  return `
-    <button
-      class="mobile-setting-row mobile-layout-toggle"
-      type="button"
-      data-layout-toggle
-      aria-label="${label}"
-      aria-pressed="${isExpanded}"
-      title="${label}"
-    ><span>${label}</span>${renderIcon(isExpanded ? 'minimize-2' : 'maximize-2')}</button>
-  `;
-}
-
 function renderSearch(text: Messages): string {
   return `
     <label class="search-field">
       <span class="search-icon" aria-hidden="true">${renderIcon('search')}</span>
       <input type="search" placeholder="${text.searchPlaceholder}" aria-label="${text.searchPlaceholder}" />
-      <kbd>Ctrl F</kbd>
     </label>
   `;
 }
