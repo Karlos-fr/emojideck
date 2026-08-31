@@ -46,6 +46,7 @@ import {
   renderEmojiResults,
   revealMoreEmojiResults,
 } from './ui/emojiResults';
+import { getEmojiFallbackAsset } from './ui/emojiFallback';
 
 const emojiNavigationKeys = new Set([
   'ArrowRight',
@@ -330,6 +331,7 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
     for (const [index, variant] of variants.entries()) {
       const option = document.createElement('button');
       const toneLabel = getVariantToneLabel(variant, index, text);
+      const fallbackAsset = getEmojiFallbackAsset(variant);
       option.className = 'skin-tone-variant';
       option.type = 'button';
       option.dataset.variantOption = '';
@@ -337,7 +339,17 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
       option.dataset.emojiId = entry.id;
       option.setAttribute('aria-label', text.copyVariant(entry.name, toneLabel));
       option.title = toneLabel;
-      option.textContent = variant;
+      if (fallbackAsset) {
+        const image = document.createElement('img');
+        image.className = 'emoji-fallback-image';
+        image.src = fallbackAsset;
+        image.alt = '';
+        image.draggable = false;
+        image.setAttribute('aria-hidden', 'true');
+        option.append(image);
+      } else {
+        option.textContent = variant;
+      }
       grid.append(option);
     }
 
@@ -373,6 +385,19 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
     }
   }
 
+  function setMobileMenuOpen(open: boolean): void {
+    const menu = root.querySelector<HTMLElement>('[data-mobile-menu]');
+    const menuButton = root.querySelector<HTMLButtonElement>('.mobile-menu-button');
+    if (!menu || !menuButton) {
+      return;
+    }
+
+    const text = getMessages();
+    menu.hidden = !open;
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? text.closeMenu : text.openMenu);
+  }
+
   function bindEvents(): void {
     root.addEventListener('focusin', (event) => {
       if (event.target instanceof Element && event.target.matches('[data-language-select]')) {
@@ -384,6 +409,14 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
       if (event.key === 'Escape' && activeVariantTrigger) {
         event.preventDefault();
         closeVariantMenu(true);
+        return;
+      }
+
+      const mobileMenu = root.querySelector<HTMLElement>('[data-mobile-menu]');
+      if (event.key === 'Escape' && mobileMenu && !mobileMenu.hidden) {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        root.querySelector<HTMLButtonElement>('.mobile-menu-button')?.focus();
         return;
       }
 
@@ -616,15 +649,14 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
 
       if (menuButton) {
         const menu = root.querySelector<HTMLElement>('[data-mobile-menu]');
-
-        if (menu) {
-          const text = getMessages();
-          menu.hidden = !menu.hidden;
-          menuButton.setAttribute('aria-expanded', String(!menu.hidden));
-          menuButton.setAttribute('aria-label', menu.hidden ? text.openMenu : text.closeMenu);
-        }
+        setMobileMenuOpen(menu?.hidden ?? false);
 
         return;
+      }
+
+      const mobileMenu = root.querySelector<HTMLElement>('[data-mobile-menu]');
+      if (mobileMenu && !mobileMenu.hidden && !target.closest('[data-mobile-menu]')) {
+        setMobileMenuOpen(false);
       }
 
       const layoutButton = target.closest<HTMLButtonElement>('[data-layout-toggle]');
@@ -799,7 +831,21 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
   function updateView(): void {
     updateCategoryNavigation();
     updateCollectionNavigation();
+    revealActiveMobileNavigation();
     updateResults();
+  }
+
+  function revealActiveMobileNavigation(): void {
+    const bar = root.querySelector<HTMLElement>('.mobile-category-bar');
+    const activeButton = bar?.querySelector<HTMLElement>('.is-active');
+    if (!bar || !activeButton) {
+      return;
+    }
+
+    bar.scrollLeft = Math.max(
+      0,
+      activeButton.offsetLeft - (bar.clientWidth - activeButton.offsetWidth) / 2,
+    );
   }
 
   function updateCategoryNavigation(): void {

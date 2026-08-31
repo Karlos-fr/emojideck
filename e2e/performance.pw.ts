@@ -33,6 +33,100 @@ test('keeps a stable, overflow-free picker across target viewports', async ({ pa
   }
 });
 
+test('keeps the responsive shell, navigation, and search usable at audit viewports', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible();
+
+  const mobileLayout = await page.evaluate(() => {
+    const shell = document.querySelector<HTMLElement>('.app-shell');
+    const grid = document.querySelector<HTMLElement>('.emoji-grid');
+    const batches = Array.from(document.querySelectorAll<HTMLElement>('.emoji-grid-batch'));
+    const content = document.querySelector<HTMLElement>('.content-scroll');
+    const shellRect = shell?.getBoundingClientRect();
+    const gridColumns = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+    const batchColumns = batches.map(
+      (batch) => getComputedStyle(batch).gridTemplateColumns.split(' ').length,
+    );
+
+    return {
+      overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      overflowY: document.documentElement.scrollHeight > document.documentElement.clientHeight,
+      shellInsets: shellRect
+        ? {
+            top: shellRect.top,
+            right: window.innerWidth - shellRect.right,
+            bottom: window.innerHeight - shellRect.bottom,
+            left: shellRect.left,
+          }
+        : null,
+      gridColumns,
+      batchColumns,
+      contentOverflowY: content ? getComputedStyle(content).overflowY : null,
+    };
+  });
+
+  expect(mobileLayout.overflowX).toBe(false);
+  expect(mobileLayout.overflowY).toBe(false);
+  expect(mobileLayout.shellInsets).toEqual({ top: 20, right: 20, bottom: 20, left: 20 });
+  expect(mobileLayout.gridColumns).toBe(4);
+  expect(mobileLayout.batchColumns.every((columns) => columns === 4)).toBe(true);
+  expect(mobileLayout.contentOverflowY).toBe('scroll');
+
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible();
+
+  const compactTopbar = await page.evaluate(() => {
+    const shell = document.querySelector<HTMLElement>('.app-shell')?.getBoundingClientRect();
+    const topbar = document.querySelector<HTMLElement>('.desktop-topbar')?.getBoundingClientRect();
+    const search = document.querySelector<HTMLElement>('.desktop-topbar .search-field')?.getBoundingClientRect();
+    const hint = document.querySelector<HTMLElement>('.desktop-topbar .search-field kbd');
+
+    return {
+      pageOverflows: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      topbarFitsShell: !!shell && !!topbar && topbar.left >= shell.left && topbar.right <= shell.right,
+      searchWidth: search?.width ?? 0,
+      hintDisplay: hint ? getComputedStyle(hint).display : null,
+    };
+  });
+
+  expect(compactTopbar.pageOverflows).toBe(false);
+  expect(compactTopbar.topbarFitsShell).toBe(true);
+  expect(compactTopbar.searchWidth).toBeGreaterThanOrEqual(200);
+  expect(compactTopbar.hintDisplay).toBe('none');
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible();
+
+  const sidebarLayout = await page.evaluate(() => {
+    const shell = document.querySelector<HTMLElement>('.app-shell')?.getBoundingClientRect();
+    const sidebar = document.querySelector<HTMLElement>('.desktop-sidebar');
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>('.desktop-sidebar [data-category-id], .desktop-sidebar [data-collection-id]'),
+    );
+
+    return {
+      collectionIds: buttons
+        .filter((button) => button.dataset.collectionId)
+        .map((button) => button.dataset.collectionId)
+        .sort(),
+      allButtonsFit: !!shell && buttons.every((button) => {
+        const rect = button.getBoundingClientRect();
+        return rect.top >= shell.top && rect.bottom <= shell.bottom;
+      }),
+      sidebarOverflows: !!sidebar && sidebar.scrollHeight > sidebar.clientHeight,
+      sidebarOverflowY: sidebar ? getComputedStyle(sidebar).overflowY : null,
+    };
+  });
+
+  expect(sidebarLayout.collectionIds).toEqual(['favorites', 'recents']);
+  expect(sidebarLayout.allButtonsFit).toBe(true);
+  expect(sidebarLayout.sidebarOverflows).toBe(false);
+  expect(sidebarLayout.sidebarOverflowY).not.toBe('scroll');
+});
+
 test('loads only the active locale and fetches another locale on selection', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('emojideck.language', 'fr'));
   const localeRequests: string[] = [];
@@ -103,4 +197,52 @@ test('keeps preference controls inside the shell in light and dark themes', asyn
       expect(controlsFit).toBe(true);
     }
   }
+});
+
+test('keeps mobile actions discreet and settings overlaid', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.app-shell')).toBeVisible();
+
+  const content = page.locator('.content-scroll');
+  const contentBefore = await content.boundingBox();
+  const menuButton = page.locator('.mobile-menu-button');
+  await menuButton.click();
+  await expect(page.locator('[data-mobile-menu]')).toBeVisible();
+  expect(await content.boundingBox()).toEqual(contentBefore);
+
+  const mobileStyles = await page.evaluate(() => {
+    const categories = document.querySelector<HTMLElement>('.mobile-category-bar');
+    const favorite = document.querySelector<HTMLElement>('.favorite-toggle');
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    return {
+      categoryScrollbar: categories ? getComputedStyle(categories).scrollbarWidth : null,
+      favoriteOpacity: favorite ? getComputedStyle(favorite).opacity : null,
+      menuPosition: menu ? getComputedStyle(menu).position : null,
+    };
+  });
+
+  expect(mobileStyles.categoryScrollbar).toBe('none');
+  expect(mobileStyles.favoriteOpacity).toBe('0');
+  expect(mobileStyles.menuPosition).toBe('absolute');
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-mobile-menu]')).toBeHidden();
+  await expect(menuButton).toBeFocused();
+
+  await page.locator('.mobile-search input').fill('zzzz-no-result');
+  await expect(page.locator('[data-empty-state]')).toBeVisible();
+  await expect(page.locator('[data-search-summary]')).toHaveCount(0);
+});
+
+test('uses local artwork for recent unsupported emoji glyphs', async ({ page }) => {
+  await page.goto('/');
+  const recentEmoji = page.locator(
+    '[data-emoji-button][data-emoji-id="face-with-bags-under-eyes"]',
+  );
+  await expect(recentEmoji).toBeVisible();
+  await expect(recentEmoji.locator('img.emoji-fallback-image')).toHaveAttribute(
+    'src',
+    /emoji-fallbacks\/emoji_u1fae9\.svg$/,
+  );
 });

@@ -1,6 +1,7 @@
 import type { EmojiEntry } from '../data/emojis';
 import type { Messages } from '../i18n/messages';
 import { applySkinTone, type SkinTonePreference } from '../storage/skinTone';
+import { getEmojiFallbackAsset } from './emojiFallback';
 
 export interface EmojiResultsElements {
   heading: HTMLElement;
@@ -42,7 +43,7 @@ export function renderEmojiResults(
   elements.meta.replaceChildren();
   elements.results.replaceChildren();
 
-  if (view.query !== null) {
+  if (view.query !== null && view.emojis.length > 0) {
     const summary = document.createElement('p');
     summary.className = 'search-summary';
     summary.dataset.searchSummary = '';
@@ -232,10 +233,11 @@ function createEmojiCell(
 ): HTMLDivElement {
   const cell = document.createElement('div');
   const button = document.createElement('button');
-  const emoji = document.createElement('span');
   const favoriteButton = document.createElement('button');
   const variantButton = entry.supportsSkinTone ? document.createElement('button') : null;
   const displayedEmoji = applySkinTone(entry.emoji, entry.skinToneVariants, skinTonePreference);
+  const fallbackAsset = getEmojiFallbackAsset(displayedEmoji);
+  const emoji = fallbackAsset ? document.createElement('img') : document.createElement('span');
   const favoriteLabel = isFavorite
     ? messages.removeFavorite(entry.name)
     : messages.addFavorite(entry.name);
@@ -252,7 +254,14 @@ function createEmojiCell(
   button.dataset.category = entry.category;
   button.dataset.searchResult = String(isSearchResult);
   emoji.setAttribute('aria-hidden', 'true');
-  emoji.textContent = displayedEmoji;
+  if (emoji instanceof HTMLImageElement && fallbackAsset) {
+    emoji.className = 'emoji-fallback-image';
+    emoji.src = fallbackAsset;
+    emoji.alt = '';
+    emoji.draggable = false;
+  } else {
+    emoji.textContent = displayedEmoji;
+  }
   button.append(emoji);
 
   favoriteButton.className = 'favorite-toggle';

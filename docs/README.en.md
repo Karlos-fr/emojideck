@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/header.png" alt="EmojiDeck" />
+  <img src="assets/logo.png" alt="EmojiDeck logo" width="480" />
 </p>
 
 <p align="center">

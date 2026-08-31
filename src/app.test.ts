@@ -258,6 +258,21 @@ describe('EmojiDeck MVP app', () => {
     expect(menuButton.getAttribute('aria-label')).toBe('Ouvrir le menu');
   });
 
+  it('closes the mobile settings from Escape and outside clicks', () => {
+    createEmojiDeckApp(document.querySelector<HTMLDivElement>('#app')!);
+    const menuButton = document.querySelector<HTMLButtonElement>('.mobile-menu-button')!;
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]')!;
+
+    menuButton.click();
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menu.hidden).toBe(true);
+    expect(menuButton).toBe(document.activeElement);
+
+    menuButton.click();
+    document.querySelector<HTMLElement>('.content-scroll')?.click();
+    expect(menu.hidden).toBe(true);
+  });
+
   it('keeps favorites unavailable while empty and exposes a separate star action', () => {
     createEmojiDeckApp(document.querySelector<HTMLDivElement>('#app')!);
 
@@ -1143,6 +1158,7 @@ describe('EmojiDeck MVP app', () => {
 
     expect(document.querySelector('[data-section-heading]')?.textContent).toBe('Recherche');
     expect(document.querySelector('[data-empty-state]')?.textContent).toBe('Aucun emoji trouvé pour "zzzz"');
+    expect(document.querySelector('[data-search-summary]')).toBeNull();
     expect(document.querySelectorAll('[data-emoji-button]').length).toBe(0);
   });
 });
