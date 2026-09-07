@@ -12,10 +12,16 @@ describe('scroll layout styles', () => {
     expect(styles).toMatch(/\.content-scroll::-webkit-scrollbar-thumb\s*{/);
   });
 
-  it('does not turn the desktop category sidebar into a scroll region', () => {
+  it('keeps the brand fixed while the desktop navigation can scroll', () => {
     const sidebarRule = styles.match(/\.desktop-sidebar\s*{[^}]*}/s)?.[0] ?? '';
+    const brandHeaderRule = styles.match(/\.sidebar-brand-header\s*{[^}]*}/s)?.[0] ?? '';
+    const scrollRule = styles.match(/\.sidebar-scroll\s*{[^}]*}/s)?.[0] ?? '';
 
-    expect(sidebarRule).not.toMatch(/overflow-[xy]:\s*(auto|scroll)/);
+    expect(sidebarRule).toMatch(/overflow-y:\s*hidden/);
+    expect(sidebarRule).toMatch(/overflow-x:\s*hidden/);
+    expect(brandHeaderRule).toMatch(/flex:\s*0 0 82px/);
+    expect(scrollRule).toMatch(/overflow-y:\s*auto/);
+    expect(scrollRule).toMatch(/flex:\s*1 1 0/);
   });
 });
 

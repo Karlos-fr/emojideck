@@ -180,24 +180,28 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
     root.innerHTML = `
       <main class="app-shell${state.isExpanded ? ' is-expanded' : ''}" aria-label="EmojiDeck">
         <aside class="desktop-sidebar" aria-label="${text.categoriesLabel}">
-          <a class="brand" href="#" aria-label="${text.home}">
-            <img class="brand-logo" src="./favicon-32.png?v=2" alt="" aria-hidden="true" draggable="false" />
-            <span>EmojiDeck</span>
-          </a>
-          <nav class="sidebar-nav" aria-label="${text.categoriesLabel}">
-            ${emojiCategories.map((category) => renderSidebarButton(category, state.activeView, text)).join('')}
-          </nav>
-          <div class="sidebar-separator" role="presentation"></div>
-          <nav class="sidebar-nav utility-nav" aria-label="${text.collectionsLabel}">
-            <button class="sidebar-item" type="button" data-collection-id="recents" disabled>
-              <span class="nav-icon" aria-hidden="true">${renderIcon('clock-3')}</span>
-              <span>${text.recents}</span>
-            </button>
-            <button class="sidebar-item" type="button" data-collection-id="favorites" disabled>
-              <span class="nav-icon" aria-hidden="true">${renderIcon('star')}</span>
-              <span>${text.favorites}</span>
-            </button>
-          </nav>
+          <div class="sidebar-brand-header">
+            <a class="brand" href="#" aria-label="${text.home}">
+              <img class="brand-logo" src="./favicon-32.png?v=2" alt="" aria-hidden="true" draggable="false" />
+              <span>EmojiDeck</span>
+            </a>
+          </div>
+          <div class="sidebar-scroll">
+            <nav class="sidebar-nav" aria-label="${text.categoriesLabel}">
+              ${emojiCategories.map((category) => renderSidebarButton(category, state.activeView, text)).join('')}
+            </nav>
+            <div class="sidebar-separator" role="presentation"></div>
+            <nav class="sidebar-nav utility-nav" aria-label="${text.collectionsLabel}">
+              <button class="sidebar-item" type="button" data-collection-id="recents" disabled>
+                <span class="nav-icon" aria-hidden="true">${renderIcon('clock-3')}</span>
+                <span>${text.recents}</span>
+              </button>
+              <button class="sidebar-item" type="button" data-collection-id="favorites" disabled>
+                <span class="nav-icon" aria-hidden="true">${renderIcon('star')}</span>
+                <span>${text.favorites}</span>
+              </button>
+            </nav>
+          </div>
         </aside>
 
         <section class="main-panel">

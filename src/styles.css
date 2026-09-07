@@ -161,23 +161,42 @@ button {
 }
 
 .desktop-sidebar {
+  --sidebar-padding-x: 18px;
+  --sidebar-padding-y: 24px;
   min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  border-right: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-sidebar) 88%, transparent);
+}
+
+.sidebar-brand-header {
+  min-height: 82px;
+  flex: 0 0 82px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sidebar-padding-x);
+}
+
+.sidebar-scroll {
+  flex: 1 1 0;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  padding: 24px 18px;
-  border-right: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-sidebar) 88%, transparent);
+  padding: 0 var(--sidebar-padding-x) var(--sidebar-padding-y);
   scrollbar-width: thin;
   scrollbar-color: var(--color-scrollbar) transparent;
 }
 
-.desktop-sidebar::-webkit-scrollbar {
+.sidebar-scroll::-webkit-scrollbar {
   width: 6px;
 }
 
-.desktop-sidebar::-webkit-scrollbar-thumb {
+.sidebar-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: var(--color-scrollbar);
 }
@@ -1008,7 +1027,8 @@ button {
 
 @media (min-width: 900px) and (max-width: 1100px) {
   .desktop-sidebar {
-    padding: 16px 14px;
+    --sidebar-padding-x: 14px;
+    --sidebar-padding-y: 16px;
   }
 
   .sidebar-nav {
