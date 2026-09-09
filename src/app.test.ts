@@ -394,9 +394,9 @@ describe('EmojiDeck MVP app', () => {
     const heading = document.querySelector('[data-section-heading]');
     const visibleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-emoji-button]'));
 
-    expect(heading?.textContent).toBe('Smileys');
+    expect(heading?.textContent).toBe('Tous');
     expect(visibleButtons.length).toBeGreaterThan(8);
-    expect(visibleButtons.every((button) => button.dataset.category === 'faces')).toBe(true);
+    expect(new Set(visibleButtons.map((button) => button.dataset.category)).size).toBeGreaterThan(1);
   });
 
   it('announces the copy action in each emoji button label', () => {
@@ -414,7 +414,7 @@ describe('EmojiDeck MVP app', () => {
     const grid = document.querySelector<HTMLElement>('.emoji-grid');
 
     expect(grid?.getAttribute('role')).toBe('group');
-    expect(grid?.getAttribute('aria-label')).toBe('Smileys');
+    expect(grid?.getAttribute('aria-label')).toBe('Tous');
   });
 
   it('moves focus to the next emoji with ArrowRight', () => {
@@ -832,7 +832,7 @@ describe('EmojiDeck MVP app', () => {
 
     try {
       expect(() => createEmojiDeckApp(document.querySelector<HTMLDivElement>('#app')!)).not.toThrow();
-      expect(document.querySelector('[data-section-heading]')?.textContent).toBe('Smileys');
+      expect(document.querySelector('[data-section-heading]')?.textContent).toBe('Tous');
     } finally {
       if (localStorageDescriptor) {
         Object.defineProperty(window, 'localStorage', localStorageDescriptor);
@@ -1004,7 +1004,7 @@ describe('EmojiDeck MVP app', () => {
 
     expect(search.value).toBe('');
     expect(document.activeElement).toBe(search);
-    expect(document.querySelector('[data-section-heading]')?.textContent).toBe('Smileys');
+    expect(document.querySelector('[data-section-heading]')?.textContent).toBe('Tous');
   });
 
   it('renders the search query as text instead of interpreting HTML', () => {

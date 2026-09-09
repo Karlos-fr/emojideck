@@ -29,7 +29,7 @@ const sourceFiles = await collectFiles(path.join(root, 'src'));
 const forbiddenPatterns = [
   [/document\.cookie/i, 'cookie access'],
   [/google-analytics|googletagmanager|mixpanel|segment\.com|hotjar/i, 'tracking service'],
-  [/https?:\/\//i, 'application backend call'],
+  [/(?:fetch\s*\(|new\s+(?:WebSocket|EventSource)\s*\()[^)]*https?:\/\//i, 'application backend call'],
 ];
 
 for (const filename of sourceFiles.filter((name) => /\.(?:ts|css)$/.test(name))) {

@@ -3,6 +3,12 @@ export type LocaleCode = (typeof supportedLocales)[number];
 
 export const languageStorageKey = 'emojideck.language';
 
+export function resolvePathLocale(pathname: string): LocaleCode | null {
+  const segments = pathname.split('/').filter(Boolean);
+  const candidate = segments.at(-1);
+  return supportedLocales.find((locale) => locale !== 'fr' && locale === candidate) ?? null;
+}
+
 export function resolveLocale(
   storage: Pick<Storage, 'getItem'> | null,
   browserLanguages: readonly string[],

@@ -122,6 +122,15 @@ npm run preview
 
 Le site statique est produit dans `dist/`.
 
+L’origine publique utilisée pour les canonical, les métadonnées sociales, `robots.txt` et le sitemap est configurable avec `VITE_SITE_ORIGIN` :
+
+```powershell
+$env:VITE_SITE_ORIGIN = "https://example.com"
+npm run build
+```
+
+Copiez `.env.example` vers `.env` pour conserver cette configuration en local. Sur GitHub, définissez la variable de dépôt `SITE_ORIGIN`. La valeur par défaut est `https://example.com`.
+
 ## Vérification
 
 ```powershell

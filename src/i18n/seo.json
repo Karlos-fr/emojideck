@@ -1,0 +1,44 @@
+{
+  "fr": {
+    "title": "EmojiDeck - Rechercher, copier et organiser des emojis",
+    "description": "Recherchez, copiez et organisez facilement vos emojis favoris avec EmojiDeck, un sélecteur rapide, multilingue et installable.",
+    "heading": "Rechercher et copier des emojis avec EmojiDeck",
+    "fallback": "Explorez les emojis par catégorie, retrouvez vos favoris et copiez-les en un clic.",
+    "noscript": "Activez JavaScript pour utiliser le sélecteur d’emojis EmojiDeck."
+  },
+  "en": {
+    "title": "EmojiDeck - Search, copy and organize emojis",
+    "description": "Search, copy and organize your favorite emojis with EmojiDeck, a fast, multilingual and installable emoji picker.",
+    "heading": "Search and copy emojis with EmojiDeck",
+    "fallback": "Browse emojis by category, find your favorites and copy them in one click.",
+    "noscript": "Enable JavaScript to use the EmojiDeck emoji picker."
+  },
+  "de": {
+    "title": "EmojiDeck - Emojis suchen, kopieren und organisieren",
+    "description": "Mit EmojiDeck kannst du Emojis schnell suchen, kopieren und als Favoriten organisieren - mehrsprachig und installierbar.",
+    "heading": "Emojis mit EmojiDeck suchen und kopieren",
+    "fallback": "Durchsuche Emojis nach Kategorien, finde deine Favoriten und kopiere sie mit einem Klick.",
+    "noscript": "Aktiviere JavaScript, um den EmojiDeck-Emoji-Picker zu verwenden."
+  },
+  "it": {
+    "title": "EmojiDeck - Cerca, copia e organizza emoji",
+    "description": "Cerca, copia e organizza le tue emoji preferite con EmojiDeck, un selettore rapido, multilingue e installabile.",
+    "heading": "Cerca e copia emoji con EmojiDeck",
+    "fallback": "Esplora le emoji per categoria, ritrova le preferite e copiale con un clic.",
+    "noscript": "Abilita JavaScript per utilizzare il selettore di emoji EmojiDeck."
+  },
+  "es": {
+    "title": "EmojiDeck - Busca, copia y organiza emojis",
+    "description": "Busca, copia y organiza tus emojis favoritos con EmojiDeck, un selector rápido, multilingüe e instalable.",
+    "heading": "Busca y copia emojis con EmojiDeck",
+    "fallback": "Explora emojis por categoría, encuentra tus favoritos y cópialos con un clic.",
+    "noscript": "Activa JavaScript para utilizar el selector de emojis EmojiDeck."
+  },
+  "pt": {
+    "title": "EmojiDeck - Pesquise, copie e organize emojis",
+    "description": "Pesquise, copie e organize os seus emojis favoritos com o EmojiDeck, um seletor rápido, multilíngue e instalável.",
+    "heading": "Pesquise e copie emojis com o EmojiDeck",
+    "fallback": "Explore emojis por categoria, encontre os seus favoritos e copie-os com um clique.",
+    "noscript": "Ative o JavaScript para utilizar o seletor de emojis EmojiDeck."
+  }
+}

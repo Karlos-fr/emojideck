@@ -25,7 +25,13 @@ import {
   Utensils,
 } from 'lucide';
 import { searchEmojis } from './data/search';
-import { resolveLocale, saveLocale, supportedLocales, type LocaleCode } from './i18n/language';
+import {
+  resolveLocale,
+  resolvePathLocale,
+  saveLocale,
+  supportedLocales,
+  type LocaleCode,
+} from './i18n/language';
 import { messages, type Messages } from './i18n/messages';
 import { createFavoriteEmojiStore } from './storage/favoriteEmojis';
 import { createLayoutStore } from './storage/layout';
@@ -89,13 +95,17 @@ export async function initializeEmojiDeckApp(
   options: EmojiDeckInitializationOptions = {},
 ): Promise<void> {
   const storage = getBrowserStorage();
-  const locale = resolveLocale(storage, navigator.languages);
+  const pathLocale = resolvePathLocale(window.location.pathname);
+  const locale = pathLocale ?? resolveLocale(storage, navigator.languages);
   const text = messages[locale] ?? messages.en;
   const loader = options.loadCatalog ?? loadEmojiCatalog;
   renderAppStatus(root, text.loading);
 
   try {
-    const catalog = await loader(locale);
+    const [catalog] = await Promise.all([
+      loader(locale),
+      updatePageSeo(locale, pathLocale === null && !navigator.userAgent.includes('jsdom')),
+    ]);
     createEmojiDeckApp(root, { locale, catalog, loadCatalog: loader });
   } catch {
     renderAppStatus(root, text.loadFailed, text.retry, () => {
@@ -149,8 +159,8 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
   const state: EmojiDeckState = {
     locale: options.locale,
     catalog: options.catalog,
-    activeView: 'faces',
-    lastCategory: 'faces',
+    activeView: 'all',
+    lastCategory: 'all',
     query: '',
     recentIds: recentStore.read(),
     favoriteIds: favoriteStore.read(),
@@ -815,8 +825,8 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
 
       state.locale = locale;
       state.catalog = catalog;
-      document.documentElement.lang = locale;
       saveLocale(browserStorage, locale);
+      await updatePageSeo(locale, !navigator.userAgent.includes('jsdom'));
       renderShell();
     } finally {
       if (request === languageRequest) {
@@ -1051,6 +1061,11 @@ export function createEmojiDeckApp(root: HTMLElement, options: EmojiDeckAppOptio
   renderShell();
   bindEvents();
   scheduleEmojiGlyphWarmup(state.catalog);
+}
+
+async function updatePageSeo(locale: LocaleCode, updateUrl: boolean): Promise<void> {
+  const { updateSeoMetadata } = await import('./seo');
+  await updateSeoMetadata(locale, updateUrl);
 }
 
 function getCategory(id: EmojiCategoryId): EmojiCategory {
